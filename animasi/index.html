@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Sains Data UMSIDA | Masa Depan Dimulai dari Data</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: #07111f;
+      color: #f4f7ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 68% 42%, rgba(13, 61, 104, .28), transparent 43%),
+        linear-gradient(135deg, #07111f, #091a2b 54%, #06101c);
+    }
+
+    #stage, #stage canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #stage { z-index: 0; }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .14;
+      background-image: radial-gradient(rgba(255,255,255,.28) .55px, transparent .7px);
+      background-size: 5px 5px;
+      mask-image: linear-gradient(90deg, transparent, #000 55%, transparent);
+    }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      padding: clamp(22px, 4vw, 58px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .topbar, .footer-row, .brand, .sound-chip {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar, .footer-row { justify-content: space-between; gap: 20px; }
+
+    .brand { gap: 13px; }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(98, 206, 255, .48);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #73d5ff;
+      font-size: 14px;
+      font-weight: 800;
+      background: rgba(15, 54, 83, .55);
+      box-shadow: inset 0 0 18px rgba(49, 172, 232, .14);
+    }
+
+    .brand-copy { line-height: 1.2; }
+    .brand-copy strong { display: block; font-size: 12px; letter-spacing: .16em; }
+    .brand-copy span { color: #8ea5bb; font-size: 10px; letter-spacing: .12em; }
+
+    .sound-chip {
+      gap: 10px;
+      color: #c4d2e3;
+      border: 1px solid rgba(175, 207, 238, .16);
+      background: rgba(8, 24, 39, .55);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 11px;
+      letter-spacing: .08em;
+      backdrop-filter: blur(12px);
+    }
+
+    .sound-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #53e3bb;
+      box-shadow: 0 0 12px #53e3bb;
+    }
+
+    .copy {
+      width: min(590px, 56vw);
+      margin-top: auto;
+      margin-bottom: auto;
+      padding-top: 20px;
+    }
+
+    .eyebrow {
+      color: #79d8ff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 30px;
+      height: 1px;
+      background: #79d8ff;
+      box-shadow: 0 0 12px #79d8ff;
+    }
+
+    h1 {
+      font-size: clamp(38px, 6.1vw, 82px);
+      line-height: .96;
+      letter-spacing: -.055em;
+      font-weight: 760;
+      margin: 0;
+      max-width: 650px;
+      text-wrap: balance;
+      text-shadow: 0 8px 34px rgba(0,0,0,.24);
+    }
+
+    h1 .accent {
+      color: #79d8ff;
+      text-shadow: 0 0 34px rgba(69, 184, 255, .22);
+    }
+
+    .subtitle {
+      color: #b6c6d8;
+      font-size: clamp(14px, 1.3vw, 18px);
+      line-height: 1.65;
+      max-width: 510px;
+      min-height: 54px;
+      margin: 20px 0 0;
+      text-wrap: pretty;
+    }
+
+    .scene-index {
+      color: rgba(188, 210, 230, .63);
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .footer-row {
+      align-items: end;
+      padding-bottom: 6px;
+    }
+
+    .footer-copy {
+      color: #8ea2b7;
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .footer-copy strong { color: #d7e5f4; font-weight: 600; }
+
+    .timeline {
+      position: fixed;
+      z-index: 3;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(181, 207, 232, .13);
+    }
+
+    .timeline-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #46bfff, #68f0d1);
+      box-shadow: 0 0 14px rgba(70, 191, 255, .78);
+      transition: width .18s linear;
+    }
+
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(3, 10, 19, .62);
+      backdrop-filter: blur(9px);
+      transition: opacity .55s ease, visibility .55s ease;
+    }
+
+    .start-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-card {
+      width: min(460px, 100%);
+      text-align: center;
+      padding: 38px 34px 32px;
+      border: 1px solid rgba(152, 205, 239, .2);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(14, 35, 55, .94), rgba(7, 19, 32, .94));
+      box-shadow: 0 30px 100px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.06);
+    }
+
+    .start-emblem {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 19px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      color: #082039;
+      font-weight: 900;
+      background: linear-gradient(135deg, #83e3ff, #4cb5ff);
+      box-shadow: 0 0 34px rgba(75, 181, 255, .28);
+    }
+
+    .start-card h2 {
+      margin: 0;
+      font-size: 27px;
+      letter-spacing: -.035em;
+    }
+
+    .start-card p {
+      color: #a7bacd;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 10px auto 23px;
+      max-width: 320px;
+    }
+
+    .start-button {
+      border: 0;
+      border-radius: 999px;
+      color: #061625;
+      background: linear-gradient(100deg, #79dbff, #6ce8cf);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      padding: 14px 26px;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(74, 194, 235, .2);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .start-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(74, 194, 235, .34);
+    }
+
+    .audio-note {
+      display: block;
+      color: #7890a6;
+      font-size: 10px;
+      margin-top: 17px;
+    }
+
+    .error {
+      position: fixed;
+      z-index: 10;
+      inset: 20px 20px auto;
+      padding: 14px 18px;
+      border: 1px solid rgba(255, 135, 135, .4);
+      border-radius: 12px;
+      background: #421f2a;
+      color: #ffe2e2;
+      font: 13px/1.5 "Segoe UI", sans-serif;
+    }
+
+    @media (max-width: 760px) {
+      .hud { padding: 20px 20px 28px; }
+      .brand-mark { width: 33px; height: 33px; border-radius: 10px; }
+      .brand-copy strong { font-size: 10px; }
+      .brand-copy span { font-size: 9px; }
+      .sound-chip { padding: 8px 10px; font-size: 9px; }
+      .copy { width: min(520px, 90vw); padding-top: 0; margin-bottom: 17vh; }
+      h1 { font-size: clamp(42px, 11vw, 70px); }
+      .subtitle { font-size: 14px; max-width: 390px; }
+      .footer-copy { max-width: 170px; line-height: 1.5; }
+      .footer-row { align-items: end; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="hud">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">SD</div>
+        <div class="brand-copy">
+          <strong>UMSIDA</strong>
+          <span>SAINS DATA</span>
+        </div>
+      </div>
+      <div class="sound-chip"><span class="sound-dot"></span><span id="audio-status">NARASI SIAP</span></div>
+    </header>
+
+    <section class="copy" aria-live="polite">
+      <div class="eyebrow" id="scene-label">MASA DEPAN DIMULAI DARI DATA</div>
+      <h1 id="title">Sains Data<br><span class="accent">untuk Masa Depan</span></h1>
+      <p class="subtitle" id="subtitle">Mengenal cara data, teknologi, dan kreativitas membuka peluang baru.</p>
+    </section>
+
+    <footer class="footer-row">
+      <div class="footer-copy"><strong>Belajar. Berkolaborasi. Berinovasi.</strong><br>Universitas Muhammadiyah Sidoarjo</div>
+      <div class="scene-index" id="scene-index">01 / 07</div>
+    </footer>
+  </main>
+
+  <div class="timeline"><div class="timeline-fill" id="timeline-fill"></div></div>
+
+  <section class="start-screen" id="start-screen">
+    <div class="start-card">
+      <div class="start-emblem">SD</div>
+      <h2>Kenali Sains Data</h2>
+      <p>Perjalanan singkat tentang data, teknologi, dan peluang masa depan di UMSIDA.</p>
+      <button class="start-button" id="start-button" type="button">MULAI ANIMASI</button>
+      <span class="audio-note">Dengan narasi suara | Tekan R untuk mengulang</span>
+    </div>
+  </section>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+    (() => {
+      const stage = document.querySelector("#stage");
+      const titleEl = document.querySelector("#title");
+      const subtitleEl = document.querySelector("#subtitle");
+      const labelEl = document.querySelector("#scene-label");
+      const indexEl = document.querySelector("#scene-index");
+      const fillEl = document.querySelector("#timeline-fill");
+      const statusEl = document.querySelector("#audio-status");
+      const startScreen = document.querySelector("#start-screen");
+      const startButton = document.querySelector("#start-button");
+
+      const segments = [
+        {
+          title: 'Halo,<br><span class="accent">Teman-teman!</span>',
+          subtitle: "Pernah berpikir bagaimana data bisa mengubah masa depan?",
+          label: "MASA DEPAN DIMULAI DARI DATA",
+          audio: "audio_narasi/narasi_01.mp3"
+        },
+        {
+          title: 'Kenali<br><span class="accent">Sains Data UMSIDA</span>',
+          subtitle: "Yuk, kenali dunia Sains Data bersama Universitas Muhammadiyah Sidoarjo!",
+          label: "KENALI PROGRAM STUDI",
+          audio: "audio_narasi/narasi_02.mp3"
+        },
+        {
+          title: 'Data ada<br><span class="accent">di mana-mana</span>',
+          subtitle: "Kita belajar mengolah data, memahami informasi, dan menemukan solusi.",
+          label: "DARI INFORMASI MENJADI SOLUSI",
+          audio: "audio_narasi/narasi_03.mp3"
+        },
+        {
+          title: 'Teknologi<br><span class="accent">masa depan</span>',
+          subtitle: "Pemrograman, statistik, analisis data, hingga kecerdasan buatan.",
+          label: "BELAJAR TEKNOLOGI MASA DEPAN",
+          audio: "audio_narasi/narasi_04.mp3"
+        },
+        {
+          title: 'Belajar dan<br><span class="accent">berkolaborasi</span>',
+          subtitle: "Berbagi ide, bekerja bersama, dan menciptakan inovasi yang berdampak.",
+          label: "BERTUMBUH BERSAMA",
+          audio: "audio_narasi/narasi_05.mp3"
+        },
+        {
+          title: 'Buka peluang<br><span class="accent">karier</span>',
+          subtitle: "Bekali dirimu untuk menghadapi peluang karier di era digital.",
+          label: "BERSIAP UNTUK DUNIA DIGITAL",
+          audio: "audio_narasi/narasi_06.mp3"
+        },
+        {
+          title: 'Ciptakan masa<br><span class="accent">depan bersama</span>',
+          subtitle: "Mari tumbuh dan menciptakan masa depan bersama Sains Data UMSIDA.",
+          label: "SAINS DATA UMSIDA",
+          audio: "audio_narasi/narasi_07.mp3"
+        }
+      ];
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#07111f");
+      scene.fog = new THREE.FogExp2("#07111f", 0.027);
+
+      const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 0.1, 100);
+      camera.position.set(0.15, 4.25, 13.2);
+      camera.lookAt(0, 2.25, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.22;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      stage.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight("#b9e8ff", "#14213b", 1.35));
+      const keyLight = new THREE.DirectionalLight("#fff1d2", 3.2);
+      keyLight.position.set(-4, 9, 8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.left = -10;
+      keyLight.shadow.camera.right = 10;
+      keyLight.shadow.camera.top = 10;
+      keyLight.shadow.camera.bottom = -6;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.PointLight("#38b9ff", 44, 13);
+      rimLight.position.set(4, 4.2, -2.2);
+      scene.add(rimLight);
+      const warmLight = new THREE.PointLight("#ffbd67", 22, 8);
+      warmLight.position.set(-3.8, 3.2, 4);
+      scene.add(warmLight);
+
+      const material = (color, roughness = 0.55, metalness = 0.05, extra = {}) =>
+        new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+
+      const mats = {
+        floor: material("#0a1a2c", 0.82),
+        platform: material("#102b43", 0.48, 0.3),
+        navy: material("#102746", 0.5, 0.12),
+        blue: material("#1679bb", 0.38, 0.12),
+        blueLight: material("#51c5f1", 0.34, 0.18, { emissive: "#0b3b58", emissiveIntensity: 0.55 }),
+        gold: material("#f4b94f", 0.34, 0.42, { emissive: "#472900", emissiveIntensity: 0.2 }),
+        skin: material("#ce9874", 0.72),
+        hair: material("#182233", 0.55),
+        white: material("#edf4fb", 0.32),
+        dark: material("#111a28", 0.5),
+        glass: material("#103a59", 0.28, 0.3, { emissive: "#05253c", emissiveIntensity: 0.48 }),
+        cyanGlow: new THREE.MeshBasicMaterial({ color: "#68dfff" })
+      };
+
+      function addMesh(parent, geometry, mat, position, scale = [1, 1, 1], options = {}) {
+        const mesh = new THREE.Mesh(geometry, mat);
+        mesh.position.set(...position);
+        mesh.scale.set(...scale);
+        mesh.castShadow = options.castShadow !== false;
+        mesh.receiveShadow = options.receiveShadow !== false;
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function box(parent, mat, position, size, options) {
+        return addMesh(parent, new THREE.BoxGeometry(...size), mat, position, [1, 1, 1], options);
+      }
+
+      function sphere(parent, mat, position, scale, options) {
+        return addMesh(parent, new THREE.SphereGeometry(1, 28, 20), mat, position, scale, options);
+      }
+
+      function cylinder(parent, mat, position, radiusTop, radiusBottom, height, segments = 32) {
+        return addMesh(
+          parent,
+          new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments),
+          mat,
+          position
+        );
+      }
+
+      // Deep stage, a fine grid and a lit circular platform.
+      const floor = addMesh(
+        scene,
+        new THREE.PlaneGeometry(80, 80),
+        mats.floor,
+        [0, -0.07, 0],
+        [1, 1, 1],
+        { castShadow: false }
+      );
+      floor.rotation.x = -Math.PI / 2;
+
+      const grid = new THREE.GridHelper(40, 50, "#174667", "#10283d");
+      grid.position.y = -0.045;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.34;
+      scene.add(grid);
+
+      cylinder(scene, mats.platform, [0, 0.02, 0], 4.65, 4.65, 0.18, 72);
+      const platformRing = addMesh(
+        scene,
+        new THREE.TorusGeometry(4.35, 0.027, 8, 100),
+        mats.cyanGlow,
+        [0, 0.12, 0],
+        [1, 1, 1],
+        { castShadow: false }
+      );
+      platformRing.rotation.x = Math.PI / 2;
+
+      // Subtle star-like data particles in the background.
+      const particleCount = 220;
+      const particlePositions = new Float32Array(particleCount * 3);
+      let seed = 937;
+      const random = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < particleCount; i++) {
+        particlePositions[i * 3] = (random() - 0.5) * 23;
+        particlePositions[i * 3 + 1] = 1.2 + random() * 8;
+        particlePositions[i * 3 + 2] = -6 - random() * 13;
+      }
+      const particleGeometry = new THREE.BufferGeometry();
+      particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
+      const particles = new THREE.Points(
+        particleGeometry,
+        new THREE.PointsMaterial({ color: "#8fdcff", size: 0.035, transparent: true, opacity: 0.68 })
+      );
+      scene.add(particles);
+
+      // Campus skyline at the left of the scene.
+      const campus = new THREE.Group();
+      scene.add(campus);
+      const buildingData = [
+        [-5.7, 3.1, 1.05],
+        [-4.25, 4.15, 1.1],
+        [-2.95, 3.55, 0.92]
+      ];
+      for (const [x, height, width] of buildingData) {
+        box(campus, mats.navy, [x, height / 2, -2.2], [width, height, 0.9]);
+        box(campus, mats.blueLight, [x, height + 0.045, -2.2], [width + 0.08, 0.07, 0.96]);
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 2; col++) {
+            const windowMaterial = (row + col) % 3 === 0 ? mats.gold : mats.blueLight;
+            box(
+              campus,
+              windowMaterial,
+              [x - width * 0.24 + col * width * 0.48, 0.62 + row * 0.82, -1.73],
+              [0.19, 0.29, 0.035],
+              { castShadow: false }
+            );
+          }
+        }
+      }
+
+      // A friendly data-science guide, built from articulated parts.
+      const character = new THREE.Group();
+      character.position.x = 0.65;
+      scene.add(character);
+
+      const torso = new THREE.Group();
+      character.add(torso);
+      box(torso, mats.blue, [0, 2.12, 0], [1.05, 1.17, 0.63]);
+      box(torso, mats.white, [0, 2.13, 0.326], [0.43, 0.91, 0.035]);
+      const tie = new THREE.Group();
+      tie.position.set(0, 2.46, 0.36);
+      torso.add(tie);
+      const tieKnot = addMesh(tie, new THREE.SphereGeometry(1, 16, 12), mats.gold, [0, 0, 0], [0.12, 0.12, 0.05]);
+      const tieBody = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.48, 4), mats.gold);
+      tieBody.position.set(0, -0.28, 0);
+      tieBody.rotation.z = Math.PI;
+      tie.add(tieBody);
+      sphere(torso, mats.gold, [-0.39, 2.18, 0.35], [0.075, 0.075, 0.035]);
+      for (const y of [1.88, 1.68]) sphere(torso, mats.gold, [0.22, y, 0.35], [0.035, 0.035, 0.025]);
+
+      const headPivot = new THREE.Group();
+      headPivot.position.set(0, 3.17, 0);
+      character.add(headPivot);
+      sphere(headPivot, mats.skin, [0, 0, 0], [0.53, 0.59, 0.48]);
+      sphere(headPivot, mats.hair, [0, 0.34, 0.01], [0.51, 0.29, 0.49]);
+      sphere(headPivot, mats.skin, [-0.51, -0.04, 0], [0.12, 0.2, 0.13]);
+      sphere(headPivot, mats.skin, [0.51, -0.04, 0], [0.12, 0.2, 0.13]);
+
+      const eyeLeft = new THREE.Group();
+      const eyeRight = new THREE.Group();
+      eyeLeft.position.set(-0.2, 0.035, 0.438);
+      eyeRight.position.set(0.2, 0.035, 0.438);
+      headPivot.add(eyeLeft, eyeRight);
+      for (const eye of [eyeLeft, eyeRight]) {
+        sphere(eye, mats.white, [0, 0, 0], [0.09, 0.105, 0.045]);
+        sphere(eye, mats.dark, [0, -0.005, 0.035], [0.043, 0.058, 0.025]);
+        sphere(eye, mats.white, [0.013, 0.02, 0.057], [0.014, 0.017, 0.009], { castShadow: false });
+      }
+      const eyebrowLeft = box(headPivot, mats.hair, [-0.2, 0.19, 0.457], [0.19, 0.045, 0.05]);
+      const eyebrowRight = box(headPivot, mats.hair, [0.2, 0.19, 0.457], [0.19, 0.045, 0.05]);
+      sphere(headPivot, mats.skin, [0, -0.06, 0.47], [0.075, 0.09, 0.08]);
+      const mouth = sphere(headPivot, mats.dark, [0, -0.235, 0.44], [0.12, 0.045, 0.032]);
+
+      function makeArm(side) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(side * 0.51, 2.58, 0.02);
+        character.add(shoulder);
+        box(shoulder, mats.blue, [side * 0.23, -0.08, 0], [0.49, 0.24, 0.29]);
+        sphere(shoulder, mats.blue, [side * 0.45, -0.11, 0], [0.15, 0.15, 0.15]);
+        box(shoulder, mats.blue, [side * 0.59, -0.21, 0], [0.36, 0.18, 0.22]);
+        const wrist = new THREE.Group();
+        wrist.position.set(side * 0.77, -0.22, 0);
+        shoulder.add(wrist);
+        sphere(wrist, mats.skin, [side * 0.04, -0.015, 0], [0.17, 0.18, 0.17]);
+        sphere(wrist, mats.skin, [side * 0.13, -0.11, 0.08], [0.075, 0.12, 0.08]);
+        return { shoulder, wrist };
+      }
+      const leftArm = makeArm(-1);
+      const rightArm = makeArm(1);
+
+      function makeLeg(side) {
+        const hip = new THREE.Group();
+        hip.position.set(side * 0.27, 1.52, 0);
+        character.add(hip);
+        box(hip, mats.navy, [0, -0.19, 0], [0.36, 0.52, 0.46]);
+        box(hip, mats.dark, [0, -0.62, 0], [0.32, 0.55, 0.4]);
+        box(hip, mats.dark, [0, -1.02, 0.07], [0.34, 0.24, 0.42]);
+        const shoe = new THREE.Group();
+        shoe.position.set(0, -1.27, 0.13);
+        hip.add(shoe);
+        box(shoe, mats.dark, [0, 0, 0.11], [0.48, 0.2, 0.67]);
+        box(shoe, mats.gold, [0, -0.085, 0.12], [0.49, 0.035, 0.67]);
+        return hip;
+      }
+      const leftLeg = makeLeg(-1);
+      const rightLeg = makeLeg(1);
+
+      // Computer desk, monitor and bright data chart.
+      const desk = new THREE.Group();
+      desk.position.set(4.05, 0, -0.15);
+      scene.add(desk);
+      box(desk, mats.navy, [0, 1.13, 0.12], [3.05, 0.17, 1.35]);
+      box(desk, mats.blue, [0, 1.02, 0.12], [3.17, 0.08, 1.43]);
+      box(desk, mats.navy, [-0.8, 0.55, 0.16], [0.14, 0.98, 0.16]);
+      box(desk, mats.navy, [0.8, 0.55, 0.16], [0.14, 0.98, 0.16]);
+      box(desk, mats.dark, [0, 2.68, -0.08], [2.28, 1.58, 0.18]);
+      const monitorScreen = box(desk, mats.glass, [0, 2.68, 0.025], [2.08, 1.37, 0.035]);
+      for (let i = 0; i < 5; i++) {
+        const height = [0.36, 0.62, 0.82, 0.54, 1.02][i];
+        box(
+          desk,
+          i === 4 ? mats.gold : mats.blueLight,
+          [-0.67 + i * 0.34, 2.12 + height / 2, 0.055],
+          [0.19, height, 0.025],
+          { castShadow: false }
+        );
+      }
+      box(desk, mats.white, [0, 1.76, 0.2], [0.2, 0.48, 0.18]);
+      box(desk, mats.white, [0, 1.51, 0.2], [0.78, 0.08, 0.38]);
+      box(desk, mats.dark, [0, 1.24, 0.45], [1.1, 0.06, 0.45]);
+
+      const hologram = new THREE.Group();
+      hologram.position.set(3.92, 3.62, -0.72);
+      hologram.visible = false;
+      scene.add(hologram);
+      const holoPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.6, 1.3),
+        new THREE.MeshBasicMaterial({
+          color: "#0b3e5a",
+          transparent: true,
+          opacity: 0.73,
+          side: THREE.DoubleSide
+        })
+      );
+      hologram.add(holoPanel);
+      for (let i = 0; i < 4; i++) {
+        const bar = box(
+          hologram,
+          i === 3 ? mats.gold : mats.blueLight,
+          [-0.75 + i * 0.42, -0.31 + [0.2, 0.38, 0.58, 0.76][i] / 2, 0.02],
+          [0.22, [0.2, 0.38, 0.58, 0.76][i], 0.025],
+          { castShadow: false }
+        );
+        bar.material = bar.material.clone();
+        bar.material.emissiveIntensity = 1.2;
+      }
+
+      // Small floating data symbols and an animated signal ring.
+      const orbitGroup = new THREE.Group();
+      orbitGroup.position.set(0, 2.2, -1.35);
+      scene.add(orbitGroup);
+      const orbitRing = addMesh(
+        orbitGroup,
+        new THREE.TorusGeometry(1.45, 0.012, 8, 96),
+        mats.blueLight,
+        [0, 0, 0],
+        [1, 0.68, 1],
+        { castShadow: false }
+      );
+      orbitRing.rotation.x = 0.58;
+      const orbitDot = sphere(orbitGroup, mats.gold, [1.45, 0.12, 0], [0.07, 0.07, 0.07]);
+
+      // Narration begins only after the visitor presses the start button.
+      const audioClips = segments.map((segment) => {
+        const audio = new Audio(segment.audio);
+        audio.preload = "auto";
+        audio.volume = 0.92;
+        return audio;
+      });
+
+      let activeScene = -1;
+      let running = false;
+      let sceneTimer = 0;
+      let runToken = 0;
+      let elapsed = 0;
+      const sceneDurations = Array(segments.length).fill(6.6);
+      let sceneStartedAt = 0;
+      let activeDuration = sceneDurations[0];
+
+      function displayScene(index) {
+        const segment = segments[index];
+        activeScene = index;
+        titleEl.innerHTML = segment.title;
+        subtitleEl.textContent = segment.subtitle;
+        labelEl.textContent = segment.label;
+        indexEl.textContent = `${String(index + 1).padStart(2, "0")} / ${String(segments.length).padStart(2, "0")}`;
+        hologram.visible = index === 3;
+        if (index === 0) {
+          statusEl.textContent = "NARASI DIPUTAR";
+        }
+      }
+
+      function nextScene(index, token) {
+        if (token !== runToken) return;
+        window.clearTimeout(sceneTimer);
+        audioClips[index].pause();
+        audioClips[index].currentTime = 0;
+
+        if (index + 1 >= segments.length) {
+          running = false;
+          statusEl.textContent = "SELESAI";
+          startButton.textContent = "PUTAR ULANG";
+          startScreen.classList.remove("is-hidden");
+          return;
+        }
+        playScene(index + 1);
+      }
+
+      function playScene(index) {
+        if (index >= segments.length) return;
+        const token = ++runToken;
+        displayScene(index);
+        const clip = audioClips[index];
+        clip.pause();
+        clip.currentTime = 0;
+
+        const duration = Number.isFinite(clip.duration) && clip.duration > 0
+          ? Math.max(5.3, clip.duration + 1.2)
+          : sceneDurations[index];
+        sceneStartedAt = performance.now();
+        activeDuration = duration;
+        sceneTimer = window.setTimeout(() => nextScene(index, token), duration * 1000);
+        clip.onended = () => {
+          if (token !== runToken) return;
+          window.clearTimeout(sceneTimer);
+          sceneTimer = window.setTimeout(() => nextScene(index, token), 900);
+        };
+        clip.play().catch(() => {
+          statusEl.textContent = "NARASI TIDAK TERSEDIA";
+        });
+      }
+
+      function startAnimation() {
+        if (running) return;
+        running = true;
+        elapsed = 0;
+        startScreen.classList.add("is-hidden");
+        startButton.textContent = "MULAI ANIMASI";
+        statusEl.textContent = "NARASI DIPUTAR";
+        playScene(0);
+      }
+
+      startButton.addEventListener("click", startAnimation);
+      window.addEventListener("keydown", (event) => {
+        if (event.key.toLowerCase() === "r") startAnimation();
+      });
+
+      const clock = new THREE.Clock();
+      const smoothstep = (a, b, value) => {
+        const x = THREE.MathUtils.clamp((value - a) / (b - a), 0, 1);
+        return x * x * (3 - 2 * x);
+      };
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const delta = Math.min(clock.getDelta(), 0.05);
+        elapsed += delta;
+        const t = elapsed;
+        const wave = Math.sin(t * 2.4);
+        character.position.y = 0.035 * wave;
+        character.rotation.y = 0.055 * Math.sin(t * 0.68);
+        character.rotation.z = 0.018 * Math.sin(t * 1.25);
+        torso.rotation.z = 0.018 * Math.sin(t * 1.65);
+        headPivot.rotation.z = 0.035 * Math.sin(t * 1.35) + 0.012 * Math.sin(t * 3.1);
+        headPivot.rotation.y = 0.05 * Math.sin(t * 0.82);
+
+        const greeting = activeScene === 0;
+        const tech = activeScene === 3;
+        const collaboration = activeScene === 4;
+        const closing = activeScene === 6;
+        const waveMotion = Math.sin(t * 5.4);
+        rightArm.shoulder.rotation.z = greeting
+          ? 0.55 + 0.34 * waveMotion
+          : tech
+            ? 0.68 + 0.06 * Math.sin(t * 2.1)
+            : collaboration
+              ? 0.32 + 0.11 * Math.sin(t * 2.3)
+              : closing
+                ? 0.52 + 0.13 * waveMotion
+                : 0.12 + 0.09 * Math.sin(t * 2.1);
+        leftArm.shoulder.rotation.z = -0.13 + 0.09 * Math.sin(t * 1.9 + 1.2);
+        rightArm.wrist.rotation.z = 0.11 * Math.sin(t * 5.8);
+        leftArm.wrist.rotation.z = 0.06 * Math.sin(t * 2.8);
+        leftLeg.rotation.z = 0.035 * Math.sin(t * 1.65);
+        rightLeg.rotation.z = -leftLeg.rotation.z;
+        mouth.scale.y = 0.035 + (running ? 0.13 * Math.abs(Math.sin(t * 10.8)) : 0.025);
+
+        const blink = Math.pow(Math.max(0, Math.sin(t * 0.83 + 0.7)), 36);
+        eyeLeft.scale.y = 1 - 0.88 * blink;
+        eyeRight.scale.y = 1 - 0.88 * blink;
+        eyebrowLeft.rotation.z = 0.035 * Math.sin(t * 1.1);
+        eyebrowRight.rotation.z = -0.035 * Math.sin(t * 1.1);
+        tie.rotation.z = 0.025 * Math.sin(t * 2.2);
+        orbitGroup.rotation.y = t * 0.13;
+        orbitDot.position.y = 0.12 + 0.13 * Math.sin(t * 1.8);
+        platformRing.material.opacity = 0.72 + 0.24 * Math.sin(t * 2.2);
+        particles.position.y = 0.1 * Math.sin(t * 0.18);
+        hologram.scale.y = 1 + (tech ? 0.025 * Math.sin(t * 5) : 0);
+
+        const sceneProgress = activeScene < 0
+          ? 0
+          : smoothstep(0, 1, (performance.now() - sceneStartedAt) / (activeDuration * 1000));
+        const progress = activeScene < 0
+          ? 0
+          : Math.min((activeScene + sceneProgress) / segments.length, 1);
+        fillEl.style.width = `${progress * 100}%`;
+
+        camera.position.x = 0.15 + 0.11 * Math.sin(t * 0.22);
+        camera.position.y = 4.25 + 0.07 * Math.sin(t * 0.3);
+        camera.lookAt(0, 2.25, 0);
+        renderer.render(scene, camera);
+      }
+
+      function resize() {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.setSize(innerWidth, innerHeight);
+      }
+
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
